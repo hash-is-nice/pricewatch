@@ -1,0 +1,34 @@
+{
+  "manifest_version": 3,
+  "name": "PriceWatch — Track any price drop",
+  "version": "0.5.0",
+  "description": "Paste any product URL and get alerted the moment the price drops.",
+  "minimum_chrome_version": "110",
+  "icons": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "permissions": ["storage", "alarms", "notifications", "activeTab"],
+  "optional_host_permissions": ["*://*/*"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.amazon.com/*", "*://*.amazon.co.uk/*", "*://*.amazon.de/*", "*://*.amazon.fr/*",
+        "*://*.amazon.it/*", "*://*.amazon.es/*", "*://*.amazon.nl/*", "*://*.amazon.ie/*",
+        "*://*.amazon.se/*", "*://*.amazon.pl/*", "*://*.amazon.com.be/*", "*://*.amazon.ca/*",
+        "*://*.amazon.com.au/*", "*://*.amazon.com.mx/*", "*://*.amazon.com.br/*", "*://*.amazon.in/*",
+        "*://*.amazon.co.jp/*", "*://*.amazon.sg/*", "*://*.amazon.ae/*",
+        "*://*.ebay.com/*", "*://*.ebay.co.uk/*", "*://*.ebay.de/*", "*://*.ebay.fr/*",
+        "*://*.ebay.it/*", "*://*.ebay.es/*", "*://*.ebay.ie/*", "*://*.ebay.nl/*",
+        "*://*.ebay.ca/*", "*://*.ebay.com.au/*", "*://*.ebay.at/*", "*://*.ebay.ch/*",
+        "*://*.ebay.be/*", "*://*.ebay.pl/*",
+        "*://*.etsy.com/*"
+      ],
+      "js": ["extract.js", "content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "PriceWatch",
+    "default_icon": { "16": "icons/icon16.png", "48": "icons/icon48.png" }
+  }
+}

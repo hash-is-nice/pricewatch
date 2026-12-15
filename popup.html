@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>PriceWatch</title>
+  <style>
+    /* Figtree is bundled in fonts/ (SIL Open Font License), so nothing loads from the web. */
+    @font-face {
+      font-family: "Figtree";
+      src: url("fonts/Figtree.woff2") format("woff2");
+      font-weight: 300 900;
+      font-display: block;
+    }
+    :root {
+      color-scheme: light;
+      --bg: #f3f7f7; --card: #ffffff; --field: #e9f0f1; --line: #dfe8e9;
+      --ink: #14232b; --muted: #62747d;
+      --teal: #0d7a7e; --teal-deep: #0a6165; --teal-soft: #e2f1f1;
+      --sun: #ffd23f; --sun-ink: #2b2200;
+      --warn: #9a4d06; --warn-soft: #fff4e2; --red: #c93636;
+      --shadow: 0 1px 2px rgba(20, 35, 43, 0.06), 0 4px 14px rgba(20, 35, 43, 0.05);
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { width: 372px; margin: 0; background: var(--bg); color: var(--ink);
+      font: 13px/1.45 "Figtree", -apple-system, "Segoe UI", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased; }
+
+    header { display: flex; align-items: center; gap: 9px; padding: 14px 16px 6px; }
+    header img { width: 26px; height: 26px; }
+    header h1 { flex: 1; margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -0.02em; }
+
+    button { font: inherit; cursor: pointer; border: 0; border-radius: 10px; transition: background 0.15s, color 0.15s; }
+    button:disabled { opacity: 0.45; cursor: default; }
+    button:focus-visible, input:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+    .ghost { background: var(--card); color: var(--ink); padding: 6px 12px; font-size: 12px; font-weight: 600;
+      border-radius: 999px; box-shadow: var(--shadow); }
+    .ghost:hover:not(:disabled) { color: var(--teal-deep); }
+    .primary { background: var(--teal); color: #fff; font-weight: 600; padding: 10px 18px; }
+    .primary:hover:not(:disabled) { background: var(--teal-deep); }
+
+    #add-form { margin: 12px 12px 0; padding: 12px; background: var(--card); border-radius: 16px; box-shadow: var(--shadow); }
+    .row { display: flex; gap: 8px; align-items: center; }
+    input { font: inherit; color: var(--ink); background: var(--field); border: 0; border-radius: 10px;
+      padding: 10px 12px; min-width: 0; }
+    input::placeholder { color: #8a9aa2; }
+    input:disabled { opacity: 0.6; }
+    input[type="number"]::-webkit-inner-spin-button { display: none; }
+    #url { flex: 1; }
+    .target-row { margin-top: 10px; font-size: 12px; color: var(--muted); }
+    .target-row input, .target input { width: 92px; padding: 6px 10px; font-size: 12px; font-variant-numeric: tabular-nums; }
+
+    #status { min-height: 18px; padding: 8px 16px 6px; font-size: 12px; color: var(--muted); }
+    #status.warn { color: var(--warn); }
+    #notice { margin: 0 12px 8px; padding: 9px 12px; border-radius: 12px; font-size: 12px;
+      background: var(--warn-soft); color: var(--warn); }
+
+    #list { list-style: none; margin: 0; padding: 0 12px 14px; max-height: 372px; overflow-y: auto; display: grid; gap: 8px; }
+    #list li { display: flex; gap: 10px; align-items: flex-start; padding: 12px 12px 12px 14px;
+      background: var(--card); border-radius: 16px; box-shadow: var(--shadow); }
+    #list li:has(.drop .new) { box-shadow: var(--shadow), inset 0 0 0 1px var(--teal); }
+    #list li.empty { display: block; padding: 26px 16px; color: var(--muted); text-align: center; box-shadow: none; background: none; }
+    .info { flex: 1; min-width: 0; }
+    .title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+    .title a { color: inherit; text-decoration: none; }
+    .title a:hover { color: var(--teal-deep); }
+    .price { font-size: 21px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.2; margin-top: 2px;
+      font-variant-numeric: tabular-nums; }
+    .price.none { color: var(--muted); font-weight: 500; font-size: 13px; letter-spacing: 0; }
+    .drop { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 12px; font-weight: 600; color: var(--teal-deep); }
+    .drop .new { font-size: 9px; font-weight: 800; letter-spacing: 0.05em; padding: 3px 7px; border-radius: 999px;
+      background: var(--sun); color: var(--sun-ink); }
+    .meta { font-size: 11px; color: var(--muted); margin-top: 4px; }
+    .problem { font-size: 11px; color: var(--warn); margin-top: 4px; }
+    .allow { margin-left: 4px; padding: 3px 9px; font-size: 11px; font-weight: 600; border-radius: 999px;
+      background: var(--warn-soft); color: var(--warn); }
+    .allow:hover { background: var(--warn); color: #fff; }
+    .target { display: flex; align-items: center; gap: 7px; margin-top: 8px; font-size: 11px; color: var(--muted); }
+    .under { display: inline-flex; align-items: center; gap: 5px; color: var(--teal-deep); font-weight: 600; }
+    .under i { width: 7px; height: 7px; border-radius: 50%; background: var(--teal); }
+    .del { background: none; color: #9aa8af; font-size: 17px; line-height: 1; padding: 2px 6px; border-radius: 8px; }
+    .del:hover { color: var(--red); background: #fdecec; }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="icons/icon48.png" alt="" />
+    <h1>PriceWatch</h1>
+    <button id="check" class="ghost" type="button" title="Check every watch now">Check now</button>
+  </header>
+  <form id="add-form">
+    <div class="row">
+      <input id="url" type="url" placeholder="Paste a product link…" required />
+      <button id="watch" class="primary" type="submit">Watch</button>
+    </div>
+    <label class="row target-row" for="target">
+      Only tell me under
+      <input id="target" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="any drop" />
+    </label>
+  </form>
+  <div id="status" role="status"></div>
+  <div id="notice" role="alert" hidden></div>
+  <ul id="list"></ul>
+  <script src="extract.js"></script>
+  <script src="alerts.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
